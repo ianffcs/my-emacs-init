@@ -44,6 +44,14 @@
 ;; ============================================================================
 
 (require 'tool-dev)         ; Git, LSP, Projectile, TRAMP
+
+;; Load the Toko canvas and Transient menu only when requested.
+(let ((workspace (expand-file-name "~/src/slurm-dev-rollout/toko-workspace.el")))
+  (when (and (file-readable-p workspace) (fboundp 'canvas-refresh))
+    (autoload 'toko-dashboard-menu workspace "Open the Toko dashboard menu." t)
+    (autoload 'toko-dashboard workspace "Show the Toko task dashboard." t)
+    (global-set-key (kbd "C-c T d") #'toko-dashboard-menu)))
+
 (require 'tool-shell)       ; Eshell, vterm, terminals
 (require 'tool-dired)       ; File manager
 (require 'tool-chat)        ; AI chat and completion

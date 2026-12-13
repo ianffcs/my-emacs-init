@@ -51,7 +51,7 @@
 (setq package-quickstart nil)
 
 ;; Redirect native-compiled .eln files out of ~/.emacs.d root
-(when (fboundp 'startup-redirect-eln-cache)
+(when (and (boundp 'native-comp-eln-load-path) (fboundp 'startup-redirect-eln-cache))
   (startup-redirect-eln-cache
    (expand-file-name "var/eln-cache/" user-emacs-directory)))
 
