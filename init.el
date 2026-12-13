@@ -45,12 +45,18 @@
 
 (require 'tool-dev)         ; Git, LSP, Projectile, TRAMP
 
-;; Load the Toko canvas and Transient menu only when requested.
+;; Use Toko on a plain launch and leave file visits and daemon clients alone.
 (let ((workspace (expand-file-name "~/src/slurm-dev-rollout/toko-workspace.el")))
   (when (and (file-readable-p workspace) (fboundp 'canvas-refresh))
     (autoload 'toko-dashboard-menu workspace "Open the Toko dashboard menu." t)
     (autoload 'toko-dashboard workspace "Show the Toko task dashboard." t)
-    (global-set-key (kbd "C-c T d") #'toko-dashboard-menu)))
+    (global-set-key (kbd "C-c T d") #'toko-dashboard-menu)
+    (defun ian/toko-start ()
+      (when (and (not noninteractive) (not (daemonp))
+                 (null (cdr command-line-args)) (not buffer-file-name))
+        (condition-case err (toko-dashboard)
+          (error (message "Toko startup failed %s" (error-message-string err))))))
+    (add-hook 'emacs-startup-hook #'ian/toko-start 95)))
 
 (require 'tool-shell)       ; Eshell, vterm, terminals
 (require 'tool-dired)       ; File manager
