@@ -48,6 +48,18 @@
 ;; Use Toko on a plain launch and leave file visits and daemon clients alone.
 (let ((workspace (expand-file-name "~/src/slurm-dev-rollout/toko-workspace.el")))
   (when (and (file-readable-p workspace) (fboundp 'canvas-refresh))
+    (autoload 'toko-kanban-analysis-setup workspace nil nil)
+    (add-hook 'org-mode-hook
+              (lambda ()
+                (when (and buffer-file-name
+                           (equal (file-name-nondirectory buffer-file-name) "todo.org")
+                           (not (file-remote-p buffer-file-name))
+                           (file-in-directory-p buffer-file-name (expand-file-name "~/src/"))
+                           (not (featurep 'toko-kanban-analysis))
+                           (save-excursion
+                             (goto-char (point-min))
+                             (re-search-forward "^#\\+BEGIN: toko-summary$" nil t)))
+                  (toko-kanban-analysis-setup))))
     (autoload 'toko-dashboard-menu workspace "Open the Toko dashboard menu." t)
     (autoload 'toko-dashboard workspace "Show the Toko task dashboard." t)
     (global-set-key (kbd "C-c T d") #'toko-dashboard-menu)
